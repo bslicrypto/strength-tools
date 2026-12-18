@@ -3,9 +3,13 @@ import test from "node:test";
 
 import {
   estimateOneRepMax,
+  percentageTable,
   plateLoad,
+  roundToIncrement,
   rpeToPercent,
+  trainingMax,
   volumeLoad,
+  warmupSets,
   weightForReps,
 } from "../src/index.js";
 
@@ -56,4 +60,39 @@ test("invalid input is rejected", () => {
   assert.throws(() => estimateOneRepMax(0, 5), RangeError);
   assert.throws(() => rpeToPercent(11, 5), RangeError);
   assert.throws(() => plateLoad(10), RangeError);
+});
+
+test("roundToIncrement rounds to loadable steps", () => {
+  assert.equal(roundToIncrement(101), 100);
+  assert.equal(roundToIncrement(101.3), 102.5);
+  assert.equal(roundToIncrement(101.3, 5), 100);
+  assert.equal(roundToIncrement(103, 5), 105);
+});
+
+test("trainingMax and percentageTable support percentage programs", () => {
+  assert.equal(trainingMax(200), 180);
+  assert.deepEqual(percentageTable(180, [65, 75, 85]), [
+    { percent: 65, weight: 117 },
+    { percent: 75, weight: 135 },
+    { percent: 85, weight: 153 },
+  ]);
+  assert.deepEqual(percentageTable(182.5, [85], { roundTo: 2.5 }), [
+    { percent: 85, weight: 155 },
+  ]);
+});
+
+test("warmupSets ramps up without exceeding the working weight", () => {
+  const sets = warmupSets(140);
+  assert.deepEqual(
+    sets.map(({ weight, reps }) => [weight, reps]),
+    [
+      [20, 10],
+      [55, 8],
+      [77.5, 5],
+      [97.5, 3],
+      [115, 2],
+      [130, 1],
+    ],
+  );
+  assert.ok(sets.every((set) => set.weight < 140));
 });

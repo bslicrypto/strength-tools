@@ -18,9 +18,12 @@ npm install github:bslicrypto/strength-tools
 ```js
 import {
   estimateOneRepMax,
+  percentageTable,
   plateLoad,
   rpeToPercent,
+  trainingMax,
   volumeLoad,
+  warmupSets,
   weightForReps,
 } from "strength-tools";
 
@@ -30,7 +33,16 @@ weightForReps(140, 5);            // 120
 rpeToPercent(8, 5);               // ≈ 0.81, i.e. about 81% of 1RM
 plateLoad(102.5);                 // { perSide: [25, 15, 1.25], achievedWeight: 102.5, remainder: 0 }
 volumeLoad([{ weight: 100, reps: 5, sets: 3 }]); // 1500
+trainingMax(200);                 // 180 (90% of 1RM)
+percentageTable(180, [65, 75, 85]);
+// [{ percent: 65, weight: 117 }, { percent: 75, weight: 135 },
+//  { percent: 85, weight: 153 }]
+warmupSets(140);
+// [{ weight: 20, reps: 10, ... }, { weight: 55, reps: 8, ... }, ...,
+//  { weight: 130, reps: 1, ... }]
 ```
+
+TypeScript type definitions are included.
 
 All weights are unit-agnostic: pass kilograms or pounds consistently.
 
@@ -52,10 +64,11 @@ Node.js 18 or newer. No runtime or development dependencies.
 
 ## Roadmap
 
-- [ ] TypeScript type definitions
-- [ ] Percentage-based program tables (e.g. 5/3/1-style waves)
-- [ ] Warm-up set generator
+- [x] TypeScript type definitions
+- [x] Percentage-based program tables
+- [x] Warm-up set generator
 - [ ] Exercise and muscle-group dataset with Chinese and English names
+- [ ] RIR/RPE chart based on published tables
 
 ## License
 

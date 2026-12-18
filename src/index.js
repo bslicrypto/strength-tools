@@ -134,3 +134,105 @@ export function volumeLoad(entries) {
     return total + weight * reps * sets;
   }, 0);
 }
+
+/**
+ * Round a weight to the nearest loadable increment.
+ *
+ * @param {number} weight Weight to round.
+ * @param {number} [increment=2.5] Smallest loadable step, e.g. 2.5 kg total
+ *   with a pair of 1.25 kg plates, or 5 lb with a pair of 2.5 lb plates.
+ * @returns {number} Rounded weight.
+ */
+export function roundToIncrement(weight, increment = 2.5) {
+  assertPositive("weight", weight);
+  assertPositive("increment", increment);
+  return Math.round(weight / increment) * increment;
+}
+
+/**
+ * Training max: a deliberately submaximal reference load that percentage
+ * programs are based on, commonly 90% of a true one-rep max.
+ *
+ * @param {number} oneRepMax Known or estimated one-rep max.
+ * @param {number} [factor=0.9] Fraction of the one-rep max to use.
+ * @returns {number} Training max in the same unit as `oneRepMax`.
+ */
+export function trainingMax(oneRepMax, factor = 0.9) {
+  assertPositive("oneRepMax", oneRepMax);
+  if (!Number.isFinite(factor) || factor <= 0 || factor > 1) {
+    throw new RangeError("factor must be between 0 and 1");
+  }
+  return oneRepMax * factor;
+}
+
+/**
+ * Percentage table for a reference load, e.g. for percentage-based programs.
+ *
+ * @param {number} referenceMax One-rep max or training max.
+ * @param {number[]} [percentages] Percentages to tabulate.
+ * @param {object} [options]
+ * @param {number} [options.roundTo] Round each weight to this increment.
+ * @returns {Array<{percent: number, weight: number}>}
+ */
+export function percentageTable(
+  referenceMax,
+  percentages = [50, 60, 70, 75, 80, 85, 90, 95, 100],
+  options = {},
+) {
+  assertPositive("referenceMax", referenceMax);
+  if (!Array.isArray(percentages) || percentages.length === 0) {
+    throw new TypeError("percentages must be a non-empty array");
+  }
+  return percentages.map((percent) => {
+    if (!Number.isFinite(percent) || percent <= 0 || percent > 150) {
+      throw new RangeError("percentages must be between 0 and 150");
+    }
+    const raw = (referenceMax * percent) / 100;
+    return {
+      percent,
+      weight: options.roundTo ? roundToIncrement(raw, options.roundTo) : raw,
+    };
+  });
+}
+
+/**
+ * Generate a simple ramp of warm-up sets up to a working weight.
+ * Percentages and reps shrink as the load approaches the working weight;
+ * weights are rounded to a loadable increment and never exceed it.
+ *
+ * @param {number} workingWeight Top working weight for the session.
+ * @param {object} [options]
+ * @param {number} [options.barWeight=20] Empty-bar weight, used as the
+ *   first set when it is below the first percentage step.
+ * @param {number} [options.roundTo=2.5] Loadable increment for rounding.
+ * @returns {Array<{weight: number, reps: number, percent: number}>}
+ */
+export function warmupSets(workingWeight, options = {}) {
+  const { barWeight = 20, roundTo = 2.5 } = options;
+  assertPositive("workingWeight", workingWeight);
+  assertPositive("barWeight", barWeight);
+  assertPositive("roundTo", roundTo);
+
+  const scheme = [
+    { percent: 40, reps: 8 },
+    { percent: 55, reps: 5 },
+    { percent: 70, reps: 3 },
+    { percent: 82.5, reps: 2 },
+    { percent: 92.5, reps: 1 },
+  ];
+
+  const sets = [];
+  if (barWeight < workingWeight * 0.4) {
+    sets.push({ weight: barWeight, reps: 10, percent: Math.round((barWeight / workingWeight) * 1000) / 10 });
+  }
+  for (const { percent, reps } of scheme) {
+    const weight = Math.min(
+      roundToIncrement((workingWeight * percent) / 100, roundTo),
+      workingWeight,
+    );
+    if (weight <= barWeight && sets.length > 0) continue;
+    if (sets.length > 0 && weight <= sets[sets.length - 1].weight) continue;
+    sets.push({ weight, reps, percent });
+  }
+  return sets;
+}
