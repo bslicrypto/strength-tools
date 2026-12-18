@@ -1,0 +1,32 @@
+{
+  "description": "Small, dependency-free utilities for strength training calculations.",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "keywords": [
+    "strength-training",
+    "powerlifting",
+    "one-rep-max",
+    "rpe",
+    "plate-calculator"
+  ],
+  "license": "MIT",
+  "main": "./src/index.js",
+  "name": "strength-tools",
+  "scripts": {
+    "test": "node --test"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bslicrypto/strength-tools.git"
+  },
+  "homepage": "https://github.com/bslicrypto/strength-tools#readme",
+  "bugs": {
+    "url": "https://github.com/bslicrypto/strength-tools/issues"
+  }
+}
